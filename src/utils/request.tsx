@@ -21,7 +21,7 @@ const requestKeyMap = new Map();
 let GET_TO_POST_PATHS = [
   '/user/get',
   '/download',
-  '/getFile',
+  //'/getFile',
   '/corn/getAll',
   // '/corn/download'
 ];

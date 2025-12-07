@@ -1,8 +1,10 @@
 import { Route } from 'react-router-dom';  // 导入 Route
 import { Modal } from 'antd';  // 使用 Ant Design 提示框
+import { getToken } from '@/utils';  //* 导入 getToken 函数
 
 const PrivateRoute = ({ element, ...rest }) => {
-  const token = localStorage.getItem('token');  // 从 localStorage 获取 token
+  //const token = localStorage.getItem('token');  // 从 localStorage 获取 token
+  const token = getToken();  //* 使用统一的 getToken 函数获取 token
 
   const showLoginModal = () => {
     Modal.warning({
