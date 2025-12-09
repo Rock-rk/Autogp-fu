@@ -161,7 +161,7 @@ const TopBar = () => {
       <div className='language'>
         <Space wrap>
           <Select
-            defaultValue={localStorage.getItem('language') || "English"}
+            defaultValue={localStorage.getItem('language') || 'zh'}
             style={{ width: 120 }}
             onChange={languageChange}
             options={[

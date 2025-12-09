@@ -60,8 +60,8 @@ const Login = () => {
         dispatch(setUser(values.username)); // 保存用户名到Redux store
 
         localStorage.setItem('username', values.userName)
-        localStorage.setItem('language', 'en')
-        localStorage.setItem('i18nextLng', 'en')
+        localStorage.setItem('language', 'zh')
+        localStorage.setItem('i18nextLng', 'zh')
         if(localStorage.getItem("pathname")){
           navigate(localStorage.getItem("pathname"))
         }else{
