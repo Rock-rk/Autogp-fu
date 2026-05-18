@@ -1,1 +1,0 @@
-import{j as s,O as r}from"./index-94IT-d8X.js";import{T as t}from"./index-DMdTSMra.js";import"./AppstoreOutlined-C5N1J-aF.js";function o(){return s.jsxs("div",{className:"mainApp",children:[s.jsx("div",{children:s.jsx(t,{})}),s.jsx(r,{})]})}export{o as default};
