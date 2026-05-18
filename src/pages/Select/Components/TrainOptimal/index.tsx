@@ -72,7 +72,7 @@ const TrainOptimal = () => {
 
   const vcfTrainProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -96,7 +96,7 @@ const TrainOptimal = () => {
 
   const csvTrainProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -119,7 +119,7 @@ const TrainOptimal = () => {
   };
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -140,7 +140,7 @@ const TrainOptimal = () => {
   };
   const txtProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -521,7 +521,7 @@ const TrainOptimal = () => {
       </div>
       <div className='container'>
         <div className='func'>
-          <HelpVideo videoPath={'/helpVideo/five.mp4'} />
+          <HelpVideo videoPath={'/helpVideo/five.webm'} />
           <Form ref={formRef} form={form} onFinish={onFinish}>
             <Form.Item
               name='vcf_train'
@@ -534,7 +534,7 @@ const TrainOptimal = () => {
                 },
               ]}
             >
-              <Dropdown menu={{ items: vcf_train_Items }} placement='bottom' arrow>
+              <Dropdown menu={{ items: vcf_train_Items }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button>
                   <UploadOutlined />
                   {'vcf ' + t('format')}
@@ -558,7 +558,7 @@ const TrainOptimal = () => {
                 },
               ]}
             >
-              <Dropdown menu={{ items: csv_train_Items }} placement='bottom' arrow>
+              <Dropdown menu={{ items: csv_train_Items }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button>
                   <UploadOutlined />
                   {'csv ' + t('format')}
@@ -577,7 +577,7 @@ const TrainOptimal = () => {
               className="form-item-layout"
               rules={[{ required: true, message: t('Please upload a VCF file!') }]}
             >
-              <Dropdown menu={{ items: vcfItems }} placement="bottom" arrow>
+              <Dropdown menu={{ items: vcfItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button><UploadOutlined />{"vcf " + t("format")}</Button>
               </Dropdown>
               {selectedVcfUploadOption}
@@ -591,7 +591,7 @@ const TrainOptimal = () => {
               className="form-item-layout"
               rules={[{ required: true, message: t('Please upload the phenotype TXT file!') }]}
             >
-              <Dropdown menu={{ items: txtItems }} placement="bottom" arrow>
+              <Dropdown menu={{ items: txtItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button><UploadOutlined />{"txt " + t("format")}</Button>
               </Dropdown>
               {selectedTxtUploadOption}

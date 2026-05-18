@@ -262,7 +262,7 @@ const MulitAreaPredict = () => {
   };
   const csvProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       // 'Content-Type': 'application/form-data',
       token: `${localStorage.getItem('token_key')}`,
@@ -286,7 +286,7 @@ const MulitAreaPredict = () => {
   };
   const modelProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       // 'Content-Type': 'application/form-data',
       token: `${localStorage.getItem('token_key')}`,
@@ -316,16 +316,16 @@ const MulitAreaPredict = () => {
 
   const onFinish = async () => {
     setUploading(true);
-    let formData = new FormData();
     message.success(t("Submitted, please wait patiently!"))
     const formValues = form.getFieldsValue();
-    formData.append("vcf", formValues.vcf);
-    formData.append("csv", formValues.csv);
-    formData.append("predict", formValues.model);
+    const predictData = new FormData();
+    predictData.append("vcf", formValues.vcf);
+    predictData.append("csv", formValues.csv);
+    predictData.append("predict", formValues.model);
     try {
-      const res = await mulitPredictAPI(formData);
+      const res = await mulitPredictAPI(predictData);
       console.log(res);
-      if (res.code == 200) {
+      if (String(res.code) === "200") {
         if (res.fileName1 === undefined) {
           message.error(t("No result. Please check whether the selected file is correct"))
         } else {
@@ -338,7 +338,7 @@ const MulitAreaPredict = () => {
           }
         }
       } else {
-        message.error(res.msg)
+        message.error(res.msg1 || res.msg || t("No result. Please check whether the selected file is correct"))
       }
     } catch (error) {
       console.error('Training failed:', error);
@@ -358,7 +358,7 @@ const MulitAreaPredict = () => {
 
   return (
     <div className="mulit">
-      <HelpVideo videoPath={'/helpVideo/mul_predict.mp4'}/>
+      <HelpVideo videoPath={'/helpVideo/mul_predict.webm'}/>
       <Form ref={formRef} form={form} onFinish={onFinish}>
         <Form.Item
           name="vcf"
@@ -371,7 +371,7 @@ const MulitAreaPredict = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: vcfItems }} placement="bottom" arrow>
+          <Dropdown menu={{ items: vcfItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"vcf " + t("format")}</Button>
           </Dropdown>
           {selectedVcfUploadOption}
@@ -391,7 +391,7 @@ const MulitAreaPredict = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: csvItems }} placement='bottom' arrow>
+          <Dropdown menu={{ items: csvItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button>
               <UploadOutlined />
               {'csv ' + t('format')}
@@ -415,7 +415,7 @@ const MulitAreaPredict = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: modelItem }} placement="bottom" arrow>
+          <Dropdown menu={{ items: modelItem }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"zip " + t("format")}</Button>
           </Dropdown>
           {selectedModelUploadOption}

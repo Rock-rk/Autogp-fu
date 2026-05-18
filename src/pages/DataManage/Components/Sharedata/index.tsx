@@ -10,7 +10,7 @@ import RecordForm from './RecordForm';
 import { message } from 'antd';
 import { deleteShareFileAPI, downloadShareFileAPI, getShareFileAPI } from '@/apis';
 import { useLocation } from 'react-router-dom';
-import { tokenLoss, getToken } from '@/utils';
+import { tokenLoss } from '@/utils';
 
 interface Record {
   fileName: string,
@@ -41,13 +41,6 @@ const ShareData = ({ dataKey = "data" }) => {
 
   useEffect(() => {
     async function getData() {
-      // 只有在有 token 的情况下才调用 API
-      const token = getToken();
-      if (!token) {
-        console.log('No token found, skipping getShareFileAPI');
-        return;
-      }
-      
       try {
         const data = (await getShareFileAPI()).data;
         console.log('personalData:', data);

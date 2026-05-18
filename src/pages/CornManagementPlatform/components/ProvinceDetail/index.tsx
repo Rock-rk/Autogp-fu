@@ -59,7 +59,7 @@ const ProvinceDetail = () => {
   const [videoUrl, setVideoUrl] = useState(null)
   const loadVideo = async (videoPath) => {
     try {
-      const response = await fetch(`http://218.199.69.63:39600/corn/download?filePath=${videoPath}`, {
+      const response = await fetch(`http://localhost:39600/corn/download?filePath=${videoPath}`, {
         method: 'GET',
         headers: {
           token: getToken(),

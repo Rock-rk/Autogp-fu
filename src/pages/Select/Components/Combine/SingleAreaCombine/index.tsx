@@ -218,11 +218,11 @@ const SingleAreaCombine = () => {
 
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
-    data: { function: 'train_predict' },
+    data: { function: 'train-predict' },
     onRemove: () => form.setFieldsValue({ vcf: null }),
     onChange(info) {
       if (info.file.status === 'done') {
@@ -238,7 +238,7 @@ const SingleAreaCombine = () => {
 
   const csvProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -258,7 +258,7 @@ const SingleAreaCombine = () => {
 
   const vcf2Props = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -279,18 +279,19 @@ const SingleAreaCombine = () => {
   const onFinish = async (values) => {
     setUploading(true);
     message.success(t("Submitted, please wait patiently!"))
-    const formData = new FormData();
-    formData.append("vcf", values.vcf);
-    formData.append("csv", values.csv);
-    formData.append("predict", values.vcf2);
-    formData.append("model", model);
-    formData.append("ps", values.ps || "1");
+    const combineData = {
+      vcf: values.vcf,
+      csv: values.csv,
+      predict: values.vcf2,
+      model,
+      ps: values.ps || "1",
+    };
 
     try {
-      const response = await combineAPI(formData);
+      const response = await combineAPI(combineData);
       const res = response.data;
       console.log(res);
-      if (res.code === "200") {
+      if (String(res.code) === "200") {
         if (res.msg1 === undefined) {
           message.error(t("No result. Please check whether the selected file is correct"))
         } else {
@@ -300,7 +301,7 @@ const SingleAreaCombine = () => {
           setDownload2(true);
         }
       } else {
-        message.error(res.msg1)
+        message.error(res.msg1 || (res as any).msg || t("No result. Please check whether the selected file is correct"))
       }
 
     } catch (error) {
@@ -390,7 +391,7 @@ const SingleAreaCombine = () => {
 
   return (
     <div className="single">
-      <HelpVideo videoPath={'/helpVideo/combine.mp4'}/>
+      <HelpVideo videoPath={'/helpVideo/combine.webm'}/>
       <Form ref={formRef} form={form} onFinish={onFinish}>
         <Form.Item
           name="vcf"
@@ -398,7 +399,7 @@ const SingleAreaCombine = () => {
           className="form-item-layout"
           rules={[{ required: true, message: t('Please upload a VCF file!') }]}
         >
-          <Dropdown menu={{ items: vcfItems }} placement="bottom" arrow>
+          <Dropdown menu={{ items: vcfItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"vcf " + t("format")}</Button>
           </Dropdown>
           {selectedVcfUploadOption}
@@ -412,7 +413,7 @@ const SingleAreaCombine = () => {
           className="form-item-layout"
           rules={[{ required: true, message: t('Please upload a CSV file!') }]}
         >
-          <Dropdown menu={{ items: csvItems }} placement="bottom" arrow>
+          <Dropdown menu={{ items: csvItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"csv " + t("format")}</Button>
           </Dropdown>
           {selectedCsvUploadOption}
@@ -426,7 +427,7 @@ const SingleAreaCombine = () => {
           className="form-item-layout"
           rules={[{ required: true, message: t('Please upload a VCF file!') }]}
         >
-          <Dropdown menu={{ items: vcf2Items }} placement="bottom" arrow>
+          <Dropdown menu={{ items: vcf2Items }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"vcf " + t("format")}</Button>
           </Dropdown>
           {selectedVcf2UploadOption}

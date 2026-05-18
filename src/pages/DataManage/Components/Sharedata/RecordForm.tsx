@@ -46,7 +46,7 @@ const RecordForm = ({ record, setRecords, records }) => {
     formData.append('note', form.getFieldValue('ps') || '1'); // 添加备注信息
 
     try {
-      const response = await axios.post('http://218.199.69.63:39600/share/upload', formData, {
+      const response = await axios.post('http://localhost:39600/share/upload', formData, {
         headers: {
           token: `${localStorage.getItem('token_key')}`, // 从 localStorage 获取 token
         },

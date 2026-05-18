@@ -11,3 +11,17 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* 限制文件选择相关下拉菜单高度，防止二级菜单过高遮挡顶部 */
+.ant-dropdown .ant-dropdown-menu {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* antd 子菜单弹层（上传个人/共享/精品文件时出现） */
+.ant-dropdown .ant-dropdown-menu-submenu .ant-dropdown-menu,
+.ant-dropdown-menu-submenu-popup .ant-dropdown-menu {
+  max-height: 300px;
+  overflow-y: auto;
+}
+

@@ -3,7 +3,7 @@ import { message } from "antd";
 export const useFileUpload = (fileType, form,fileFunction,setFileSelect) => {
   const props = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },

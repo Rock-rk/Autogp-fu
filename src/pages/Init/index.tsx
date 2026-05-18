@@ -41,11 +41,11 @@ const Init = () => {
   //   window.open('/cimp', '_black')
   // }
 
-  const loginOrRegister = (route) => {
+ /* const loginOrRegister = (route) => {
     startTransition(() => {
       navigate(route)
     })
-  }
+  }*/
 
   const toPersonal = () => {
     startTransition(() => {
@@ -92,8 +92,8 @@ const Init = () => {
         <div className="loginBox">
           {username === null ?
             <div>
-              <Button type='dashed' onClick={() => loginOrRegister("/register")}>Sign up</Button>
-              <Button type="primary" onClick={() => loginOrRegister("/login")}>Sign in</Button>
+              <Button type='dashed' /*onClick={() => loginOrRegister("/register")}*/>Sign up</Button>
+              <Button type="primary" /*onClick={() => loginOrRegister("/login")}*/>Sign in</Button>
             </div>
             :
             <div>

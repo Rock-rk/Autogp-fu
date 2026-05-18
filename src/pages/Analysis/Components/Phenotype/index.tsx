@@ -99,7 +99,10 @@ const Phenotype = () => {
           setSelectedCsvUploadOption(file.key);
           setUploadedFileName(file.key);
           // 文件移动
-          file_move2(file.key, localStorage.getItem("username"), "description_v2");
+          const res = await file_move2(file.key, localStorage.getItem("username"), "description_v2");
+          if (String(res?.code) === '200') {
+            message.success(`Selected: ${file.key}`);
+          }
         },
       })),
     },
@@ -114,7 +117,10 @@ const Phenotype = () => {
           setSelectedCsvUploadOption(file.key);
           setUploadedFileName(file.key);
           // 文件移动
-          file_move2(file.key, "share", "description_v2");
+          const res = await file_move2(file.key, "share", "description_v2");
+          if (String(res?.code) === '200') {
+            message.success(`Selected: ${file.key}`);
+          }
         },
       })),
     },
@@ -132,7 +138,10 @@ const Phenotype = () => {
           setSelectedCsvUploadOption(file.key);
           setUploadedFileName(file.key);
           // 文件移动
-          file_move2(file.key, "boutique", "description_v2");
+          const res = await file_move2(file.key, "boutique", "description_v2");
+          if (String(res?.code) === '200') {
+            message.success(`Selected: ${file.key}`);
+          }
         },
       })),
     },
@@ -140,10 +149,12 @@ const Phenotype = () => {
 
   const uploadProps: UploadProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFileNew',
-    headers: {
-      token: `${localStorage.getItem('token_key')}`,
-    },
+    action: 'http://localhost:39600/uploadFileNew',
+    // 临时关闭 token 认证：上传文件时不再携带 token 头
+    // 如需恢复，只需还原 headers 中的 token 字段
+    // headers: {
+    //   token: `${localStorage.getItem('token_key')}`,
+    // },
     data: {
       function: 'description_v2',
     },
@@ -164,9 +175,8 @@ const Phenotype = () => {
           };
           reader.readAsText(info.file.originFileObj);
         } else if (info.file.response.code == 401) {
-          message.error(t("User authentication failed, please log in again!"))
-        }
-        else {
+          console.warn("User authentication failed (401), skip popup.");
+        } else {
           message.error(info.file.response.msg)
         }
 
@@ -217,7 +227,7 @@ const Phenotype = () => {
           setDownload(true);
           setUploading(false);
         } else if (res.code == 401) {
-          message.error(t("User authentication failed, please log in again!"))
+          console.warn("User authentication failed (401), skip popup.");
         } else {
           message.error(res.msg)
         }
@@ -305,7 +315,7 @@ const Phenotype = () => {
             </Upload>
           </div> */}
           <div className="upload">
-            <Dropdown menu={{ items: csvItems }} placement='bottom' arrow>
+            <Dropdown menu={{ items: csvItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
               <Button icon={<UploadOutlined />}>{t('Uploading a csv file')}</Button>
             </Dropdown>
             {selectedCsvUploadOption}

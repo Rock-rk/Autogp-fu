@@ -179,7 +179,7 @@ const SingleAreaTrain = () => {
   
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -203,7 +203,7 @@ const SingleAreaTrain = () => {
 
   const csvProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -337,7 +337,7 @@ const SingleAreaTrain = () => {
   return (
 
     <div className="single_area">
-      <HelpVideo videoPath={'/helpVideo/train.mp4'}/>
+      <HelpVideo videoPath={'/helpVideo/train.webm'}/>
       <Form ref={formRef} form={form} name='normFile' onFinish={onFinish}>
         <Form.Item
           name='vcf'
@@ -350,7 +350,7 @@ const SingleAreaTrain = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: vcfItems }} placement='bottom' arrow>
+          <Dropdown menu={{ items: vcfItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button>
               <UploadOutlined />
               {'vcf ' + t('format')}
@@ -374,7 +374,7 @@ const SingleAreaTrain = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: csvItems }} placement='bottom' arrow>
+          <Dropdown menu={{ items: csvItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button>
               <UploadOutlined />
               {'csv ' + t('format')}

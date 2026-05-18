@@ -195,7 +195,7 @@ const AnalGWAS = () => {
   ];
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFileNew',
+    action: 'http://localhost:39600/uploadFileNew',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -212,7 +212,7 @@ const AnalGWAS = () => {
           setVcfFile(info.file.name);
           form.setFieldsValue({ vcf: info.file.name });
         } else if (info.file.response.code == 401) {
-          message.error("User authentication failed, please log in again!")
+          console.warn("User authentication failed (401), skip popup.");
         } else {
           message.error(info.file.response.msg)
         }
@@ -223,7 +223,7 @@ const AnalGWAS = () => {
   };
   const csvProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFileNew',
+    action: 'http://localhost:39600/uploadFileNew',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -240,7 +240,7 @@ const AnalGWAS = () => {
           setCsvFile(info.file.name);
           form.setFieldsValue({ csv: info.file.name });
         } else if (info.file.response.code == 401) {
-          message.error("User authentication failed, please log in again!")
+          console.warn("User authentication failed (401), skip popup.");
         } else {
           message.error(info.file.response.msg)
         }
@@ -294,7 +294,7 @@ const AnalGWAS = () => {
           });
         }
       } else if (res.code == 401) {
-        message.error("User authentication failed, please log in again!")
+        console.warn("User authentication failed (401), skip popup.");
       } else if (res.code == 500) {
         message.error("Training failed, please check the data and try again!")
         setUploading(false)
@@ -360,7 +360,7 @@ const AnalGWAS = () => {
                 message: t('Please upload a VCF file!'),
               },
             ]} name="vcf" label={t("Please upload the genotype data to be analyzed")} className="form-item-layout">
-              <Dropdown menu={{ items: vcfItems }} placement='bottom' arrow>
+              <Dropdown menu={{ items: vcfItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button icon={<UploadOutlined />}>{"vcf " + t("format")}</Button>
               </Dropdown>
               {selectedVcfUploadOption}
@@ -376,7 +376,7 @@ const AnalGWAS = () => {
                 message: t('Please upload a CSV file!'),
               },
             ]} name="csv" label={t("Upload the single phenotype data to be analyzed")} className="form-item-layout">
-              <Dropdown menu={{ items: csvItems }} placement='bottom' arrow>
+              <Dropdown menu={{ items: csvItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button icon={<UploadOutlined />}>{"csv " + t("format")}</Button>
               </Dropdown>
               {selectedCsvUploadOption}

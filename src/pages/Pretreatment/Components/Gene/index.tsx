@@ -124,7 +124,7 @@ const PreGene = () => {
 
   const props = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFileNew',
+    action: 'http://localhost:39600/uploadFileNew',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -141,9 +141,8 @@ const PreGene = () => {
           setVcfFileName(info.file.name); // 绑定上传的文件名到vcfFileName
           setSelectedVcfUploadOption('')
         } else if (info.file.response.code == 401) {
-          message.error(t("User authentication failed, please log in again!"))
-        }
-        else {
+          console.warn("User authentication failed (401), skip popup.");
+        } else {
           message.error(info.file.response.msg)
         }
       } else if (info.file.status === 'error') {
@@ -170,7 +169,7 @@ const PreGene = () => {
           setResData(res.fileName1)
           setDownload(true);
         } else if (res.code == 401) {
-          message.error(t("User authentication failed, please log in again!"))
+          console.warn("User authentication failed (401), skip popup.");
         } else {
           message.error(res.msg)
         }
@@ -230,7 +229,7 @@ const PreGene = () => {
           </Upload>
         </div> */}
         <div className="in">
-          <Dropdown menu={{ items: vcfItems }} placement='bottom' arrow>
+          <Dropdown menu={{ items: vcfItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button icon={<UploadOutlined />}>VCF {t("format")}</Button>
           </Dropdown>
           {selectedVcfUploadOption}

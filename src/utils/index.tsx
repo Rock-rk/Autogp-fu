@@ -22,7 +22,7 @@ export {
 }
 
 // 方便开发者使用的快捷方法
-if (process.env.NODE_ENV !== 'production') {
+if (import.meta.env.DEV) {
   if (typeof window !== 'undefined') {
     window['testAPI'] = async (url = '/user/get', data = { test: new Date().toISOString() }) => {
       try {

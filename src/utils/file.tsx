@@ -8,22 +8,33 @@ async function file_move(key,module1,function1) {
   formData.append("file", key);
   formData.append("module", module1);
   formData.append("function", function1);
-  const res = await fileMove(formData)
-  if (res.code != 200) {
-    message.error("File selection failed. Please upload the local file or try again later")
+  const res = await fileMove(formData);
+  // 兼容后端返回 code 为数字或字符串的情况，非 200 显示后端提示
+  const success = String(res?.code) === '200';
+  if (!success) {
+    console.warn('file_move 调用返回异常:', res);
+    message.error(res?.msg || "File selection failed. Please upload the local file or try again later");
   }
+  return res;
 }
 
 // 表型数据分析、GWAS、精选基因功能选择数据库文件时 文件移动
 async function file_move2(key,module1,function1) {
+  // 若未登录导致 module1 为空，使用已存在的公共目录（优先用户名，其次 share）
+  const fallbackModule = localStorage.getItem("username") || 'share';
+  const safeModule = module1 || fallbackModule;
   let formData = new FormData();
   formData.append("file", key);
-  formData.append("module", module1);
+  formData.append("module", safeModule);
   formData.append("function", function1);
-  const res = await fileMove2(formData)
-  if (res.code != 200) {
-    message.error("File selection failed. Please upload the local file or try again later")
+  const res = await fileMove2(formData);
+  // 兼容后端返回 code 为数字或字符串的情况，非 200 显示后端提示
+  const success = String(res?.code) === '200';
+  if (!success) {
+    console.warn('file_move2 调用返回异常:', res);
+    message.error(res?.msg || "File selection failed. Please upload the local file or try again later");
   }
+  return res;
 }
 
 

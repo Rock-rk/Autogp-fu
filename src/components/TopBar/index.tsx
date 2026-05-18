@@ -21,6 +21,10 @@ const TopBar = () => {
   const { t } = useTranslation();
   const { i18n } = useTranslation();
 
+  // 根据本地是否存在 token 判断“是否已登录”
+  // 如需恢复原先“始终显示个人中心和退出按钮”的行为，只需删除 hasToken 判断并还原 JSX 注释块。
+  const hasToken = !!localStorage.getItem('token_key');
+
   const items: MenuProps['items'] = [
     {
       label: t('Home'),
@@ -171,8 +175,34 @@ const TopBar = () => {
           />
         </Space>
         <span style={{padding:"0 30px"}}>|</span>
-        <span className='personal item' onClick={()=>{navigate('/app/personal')}}><UserOutlined /></span>
-        <span className='logout item' style={{"paddingLeft":"30px"}} onClick={confirmLogout}><LogoutOutlined /></span>
+        {hasToken ? (
+          <>
+            {/* 已登录：显示个人中心和退出 */}
+            <span
+              className='personal item'
+              onClick={() => { navigate('/app/personal') }}
+            >
+              <UserOutlined />
+            </span>
+            <span
+              className='logout item'
+              style={{ paddingLeft: "30px" }}
+              onClick={confirmLogout}
+            >
+              <LogoutOutlined />
+            </span>
+          </>
+        ) : (
+          <>
+            {/* 未登录：只提供“去登录”入口，不显示“退出”图标 */}
+            <span
+              className='personal item'
+              onClick={() => { navigate('/login') }}
+            >
+              <UserOutlined />
+            </span>
+          </>
+        )}
       </div>
     </div>
   );

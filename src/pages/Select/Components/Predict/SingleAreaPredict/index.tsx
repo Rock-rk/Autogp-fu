@@ -25,6 +25,29 @@ const SingleAreaPredict = () => {
 
   const [isDnngpModel, setIsDnngpModel] = useState(false);
 
+  // 后端 predict.py 会按 ../data/{model} 拼路径，这里强制仅传文件名，避免传入绝对路径导致拼接错误
+  const toServerFileName = (val: string | undefined) => {
+    if (!val) return "";
+    return String(val).split(/[\\/]/).pop() || "";
+  };
+
+  const handleDbFileSelect = async (
+    field: "vcf" | "model",
+    fileKey: string,
+    moduleName: string,
+  ) => {
+    const res = await file_move(fileKey, moduleName, "predict");
+    if (String(res?.code) !== "200") {
+      form.setFieldsValue({ [field]: null });
+      if (field === "model") setIsDnngpModel(false);
+      return false;
+    }
+
+    form.setFieldsValue({ [field]: fileKey });
+    if (field === "model") setIsDnngpModel(fileKey.includes("DNNGP"));
+    return true;
+  };
+
   const vcfItems: MenuProps['items'] = [
     {
       key: '1',
@@ -43,9 +66,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedVcfUploadOption(file.key);
-          form.setFieldsValue({ vcf: file.key });
-          // 文件移动
-          file_move(file.key, localStorage.getItem("username"), "predict")
+          await handleDbFileSelect("vcf", file.key, localStorage.getItem("username") || "");
         }
       })),
     },
@@ -58,9 +79,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedVcfUploadOption(file.key);
-          form.setFieldsValue({ vcf: file.key });
-          // 文件移动
-          file_move(file.key, "share", "predict")
+          await handleDbFileSelect("vcf", file.key, "share");
         }
       })),
     },
@@ -73,9 +92,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedVcfUploadOption(file.key);
-          form.setFieldsValue({ vcf: file.key });
-          // 文件移动
-          file_move(file.key, "boutique", "predict")
+          await handleDbFileSelect("vcf", file.key, "boutique");
         }
       })),
     },
@@ -99,10 +116,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedModelUploadOption(file.key);
-          form.setFieldsValue({ model: file.key });
-          setIsDnngpModel(file.key.includes('DNNGP'));
-          // 文件移动
-          file_move(file.key, localStorage.getItem("username"), "predict")
+          await handleDbFileSelect("model", file.key, localStorage.getItem("username") || "");
         }
       })),
     },
@@ -115,10 +129,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedModelUploadOption(file.key);
-          form.setFieldsValue({ model: file.key });
-          setIsDnngpModel(file.key.includes('DNNGP'));
-          // 文件移动
-          file_move(file.key, "share", "predict")
+          await handleDbFileSelect("model", file.key, "share");
         }
       })),
     },
@@ -131,10 +142,7 @@ const SingleAreaPredict = () => {
         icon: <FileTextOutlined />,
         onClick: async () => {
           setSelectedModelUploadOption(file.key);
-          form.setFieldsValue({ model: file.key });
-          setIsDnngpModel(file.key.includes('DNNGP'));
-          // 文件移动
-          file_move(file.key, "boutique", "predict")
+          await handleDbFileSelect("model", file.key, "boutique");
         }
       })),
     },
@@ -185,7 +193,7 @@ const SingleAreaPredict = () => {
 
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -209,7 +217,7 @@ const SingleAreaPredict = () => {
 
   const modelProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       // 'Content-Type': 'application/form-data',
       token: `${localStorage.getItem('token_key')}`,
@@ -236,7 +244,7 @@ const SingleAreaPredict = () => {
 
   const dnngpProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       'Content-Type': 'multipart/form-data',
       token: `${localStorage.getItem('token_key')}`,
@@ -265,23 +273,50 @@ const SingleAreaPredict = () => {
     let formData = new FormData();
     message.success(t("Submitted, please wait patiently!"))
     const formValues = form.getFieldsValue();
-    formData.append("vcf", formValues.vcf);
-    formData.append("model1", formValues.model);
+    formData.append("vcf", toServerFileName(formValues.vcf));
+    formData.append("model1", toServerFileName(formValues.model));
     formData.append("model2", formValues.dnngp || "1");
     try {
       const response = await predictAPI(formData);
       const res = response.data;
       console.log(res);
+      const rawRes = res as unknown as Record<string, unknown>;
+      const backendErrorDetail =
+        res?.msg1 ||
+        (rawRes?.msg as string | undefined) ||
+        (rawRes?.message as string | undefined) ||
+        (rawRes?.["异常"] as string | undefined) ||
+        (rawRes?.error as string | undefined) ||
+        (rawRes?.detail as string | undefined) ||
+        (rawRes?.traceback as string | undefined) ||
+        "";
+
       if (res.code == 200) {
         if (res.fileName1 === undefined) {
-          message.error(t("No result. Please check whether the selected file is correct"))
+          message.error(
+            backendErrorDetail || t("No result. Please check whether the selected file is correct")
+          )
         } else {
           message.success("Success! Please download the results!")
           setResData(res);
           setDownload(true);
         }
       } else {
-        message.error(res.msg1)
+        // 后端返回字段不统一时，优先展示可读错误原因（如“异常”字段）
+        const finalErrorText =
+          backendErrorDetail || t("No result. Please check whether the selected file is correct");
+        message.error(finalErrorText);
+        console.error("Predict failed details:", {
+          response: res,
+          submit: {
+            vcf: formValues?.vcf,
+            model1: formValues?.model,
+            model2: formValues?.dnngp || "1",
+          },
+        });
+        message.info(
+          `code=${String(rawRes?.code ?? "")} | vcf=${String(formValues?.vcf ?? "")} | model=${String(formValues?.model ?? "")}`
+        );
       }
     } catch (error) {
       console.error('Training failed:', error);
@@ -301,7 +336,7 @@ const SingleAreaPredict = () => {
   
   return (
     <div className="single">
-      <HelpVideo videoPath={'/helpVideo/predict.mp4'}/>
+      <HelpVideo videoPath={'/helpVideo/predict.webm'}/>
       <Form ref={formRef} form={form} onFinish={onFinish}>
         <Form.Item
           name="vcf"
@@ -314,7 +349,7 @@ const SingleAreaPredict = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: vcfItems }} placement="bottom" arrow>
+          <Dropdown menu={{ items: vcfItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"vcf " + t("format")}</Button>
           </Dropdown>
           {selectedVcfUploadOption}
@@ -333,7 +368,7 @@ const SingleAreaPredict = () => {
             },
           ]}
         >
-          <Dropdown menu={{ items: modelItem }} placement="bottom" arrow>
+          <Dropdown menu={{ items: modelItem }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
             <Button><UploadOutlined />{"zip " + t("format")}</Button>
           </Dropdown>
           {selectedModelUploadOption}

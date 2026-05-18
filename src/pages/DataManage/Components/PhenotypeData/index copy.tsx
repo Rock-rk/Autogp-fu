@@ -103,7 +103,7 @@ const PhenotypeData = ({ dataKey = "data" }) => {
   // 加载视频的函数
   const loadVideo = async (videoPath: string, plantId: string) => {
     try {
-      const response = await fetch(`http://218.199.69.63:39600/corn/download?filePath=${videoPath}`, {
+      const response = await fetch(`http://localhost:39600/corn/download?filePath=${videoPath}`, {
         method: 'GET',
         headers: {
           token: getToken(),

@@ -9,11 +9,14 @@ const OptimalRecord = ({ records }) => {
 
   const [dataSource, setDataSource] = useState([])
   useEffect(() => {
-    const initialDataSource = records
+    const safeRecords = Array.isArray(records) ? records : [];
+    const initialDataSource = safeRecords
       .map(record => ({
         ...record,
-        key: record.optimalparentsId,
-        createTime: record.createTime.slice(0, 10), // 只取前10个字符
+        key: record?.optimalparentsId,
+        createTime: typeof record?.createTime === 'string'
+          ? record.createTime.slice(0, 10)
+          : '-', // 只取前10个字符
       }));
     setDataSource(initialDataSource);
   }, [records]);

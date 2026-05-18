@@ -7,7 +7,7 @@ const useLoadVideo = () => {
 
   const loadVideo = async (videoPath, plantId) => {
     try {
-      const response = await fetch(`http://218.199.69.63:39600/corn/download?filePath=${videoPath}`, {
+      const response = await fetch(`http://localhost:39600/corn/download?filePath=${videoPath}`, {
         method: 'GET',
         headers: {
           token: getToken(),

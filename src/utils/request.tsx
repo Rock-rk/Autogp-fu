@@ -1,7 +1,25 @@
 // 封装axios
 import axios from "axios";
+import { message } from "antd";
 import { getToken } from "./token";
 import CryptoHybrid from "./cryptoHybrid";
+
+// 临时关闭与 JWT 相关的全局报错特殊处理，保留原始 message.error 行为
+// 如需恢复，只需还原下方被注释的逻辑：
+// const __originalMessageError = message.error;
+// (message as any).error = ((content: any, ...args: any[]) => {
+//   const text = typeof content === 'string' ? content : '';
+//   if (text && text.includes('JWT strings must contain exactly 2 period characters')) {
+//     console.warn(text);
+//     // 返回一个与 antd message 类似的 thenable，以避免调用方出错
+//     const ret: any = {
+//       then: (cb: any) => Promise.resolve().then(() => cb?.()),
+//       promise: Promise.resolve()
+//     };
+//     return ret;
+//   }
+//   return __originalMessageError(content as any, ...args);
+// }) as any;
 
 // 获取需要使用的加密函数
 const { keys, aes } = CryptoHybrid;
@@ -19,10 +37,22 @@ const requestKeyMap = new Map();
 
 // 配置需要从GET转为POST的路径 - 这个配置可以根据需要修改或通过API暴露给用户配置
 let GET_TO_POST_PATHS = [
-  '/user/get',
-  '/download',
-  //'/getFile',
-  '/corn/getAll',
+  // 只保留确实需要转换的路径
+  '/download',  // 下载接口可能需要POST
+  // 其他路径保持GET请求
+  // '/user/get',
+  // '/getFile',
+  // '/boutique/getFile',
+  // '/share/getFile',
+  // '/corn/getAll',
+  // '/train/get',
+  // '/mulTrain/get',
+  // '/predict/get',
+  // '/mulPredict/get',
+  // '/trainPredict/get',
+  // '/mulTrainPredict/get',
+  // '/optimalParents/get',
+  // '/trainSelection/get',
   // '/corn/download'
 ];
 
@@ -33,7 +63,28 @@ let NO_ENCRYPT_PATHS = [
   '/boutique/upload',
   '/revise/user',
   // '/corn/download',
-  '/delete'
+  '/delete',
+  // multipart 业务接口（必须保持原始 form-data，禁止被加密为 JSON）
+  '/predict01',
+  '/trainPredict01',
+  '/fileCopy',
+  '/fileCopy02',
+  '/optimalParents',
+  '/trainSelection'
+  // 这些路径保持GET请求，不需要在NO_ENCRYPT_PATHS中（GET请求本身就不加密）
+  // '/getFile',
+  // '/boutique/getFile',
+  // '/share/getFile',
+  // '/user/get',
+  // '/train/get',
+  // '/mulTrain/get',
+  // '/predict/get',
+  // '/mulPredict/get',
+  // '/trainPredict/get',
+  // '/mulTrainPredict/get',
+  // '/optimalParents/get',
+  // '/trainSelection/get',
+  // '/corn/getAll'
 ];
 
 // 配置根域名、超时时间
@@ -41,6 +92,11 @@ const request = axios.create({
   baseURL: "/api",
   timeout: 0
 });
+
+const emitGlobalRequestError = (detail: Record<string, any>) => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("app-request-error", { detail }));
+};
 
 /**
  * 设置需要从GET转为POST的API路径
@@ -113,26 +169,30 @@ const shouldSkipEncryption = (url) => {
 
 // 请求拦截器
 request.interceptors.request.use(async (config) => {
-  const token = getToken()
+  // 临时关闭 token 认证：仅在真正有 token 时才发送，未登录时完全不携带 token
+  const token = getToken() || localStorage.getItem('token_key') || '';
 
   console.log('拦截器收到请求:', config.url, config.method);
   
   // 判断是否为登录或注册接口或其他公开API
   const isAuthRequest = config.url.includes('/login') || 
     config.url.includes('/enroll') || 
-    config.url.includes('/email');
+    config.url.includes('/email') ||
+    config.url.includes('/fileCopy') ||  // 文件复制接口（选择数据库文件时使用）
+    config.url.includes('/fileCopy02');  // 文件复制接口2（选择数据库文件时使用）
 
   console.log('请求详情 - URL:', config.url, 'isAuthRequest:', isAuthRequest, 'hasToken:', !!token);
 
-  if (!isAuthRequest && !token) {
-    // 如果不是公开API且没有token，取消请求
-    console.log('无token请求被拒绝:', config.url);
-    return Promise.reject(new Error('No token, request is blocked.'));
-  }
+  // 暂时取消登录功能：允许所有请求通过，不进行 token 验证
+  // if (!isAuthRequest && !token) {
+  //   // 如果不是公开API且没有token，取消请求
+  //   console.log('无token请求被拒绝:', config.url);
+  //   return Promise.reject(new Error('No token, request is blocked.'));
+  // }
 
-  // 若存在 token，添加到请求头
+  // 仅在存在 token 时才附带 token 头，未登录则不发送 token，避免后端解析无效 JWT
   if (token) {
-    config.headers.token = `${token}`
+    config.headers.token = `${token}`;
   }
   
   // 日志输出："hasToken: true"说明请求已经携带了token
@@ -181,8 +241,9 @@ request.interceptors.request.use(async (config) => {
         console.log('GET转POST + 强制加密: 参数将被加密处理');
       }
     } else {
-      config.data = 1;  
-      console.log('GET转POST: 无URL参数，使用固定值1作为请求体');
+      // 无参数时，使用 null 作为请求体
+      config.data = null;  
+      console.log('GET转POST: 无URL参数，使用 null 作为请求体');
     }
     
     // 标记这个请求是由GET转换为POST的
@@ -210,12 +271,42 @@ request.interceptors.request.use(async (config) => {
     config.params = undefined;
   }
   
-  // 1. 检测是否是FormData - 所有FormData都不加密
+  // 1. 对需要 multipart/form-data 的接口做兜底：对象自动转 FormData
+  const multipartEndpoints = [
+    '/predict01',
+    '/trainPredict01',
+    '/fileCopy',
+    '/fileCopy02',
+    '/optimalParents',
+    '/optimalParents01',
+    '/trainSelection',
+    '/trainSelection01'
+  ];
+  const cleanUrl = config.url ? extractCleanPath(config.url) : '';
+  const needMultipart = multipartEndpoints.some((ep) => cleanUrl === ep || cleanUrl.startsWith(ep + '/'));
+
+  if (needMultipart && config.data && !(config.data instanceof FormData)) {
+    const fd = new FormData();
+    if (typeof config.data === 'object') {
+      Object.entries(config.data).forEach(([key, value]) => {
+        if (value === undefined || value === null) return;
+        if (Array.isArray(value)) {
+          value.forEach((v) => fd.append(key, typeof v === 'string' ? v : JSON.stringify(v)));
+        } else {
+          fd.append(key, typeof value === 'string' ? value : JSON.stringify(value));
+        }
+      });
+      config.data = fd;
+      console.log('📦 已将对象请求体自动转换为 FormData:', config.url);
+    }
+  }
+
+  // 2. 检测是否是FormData - 所有FormData都不加密
   const isFormData = config.data instanceof FormData;
   if (isFormData) {
     console.log('📦 检测到FormData请求，跳过加密处理');
     // FormData不需要设置Content-Type，浏览器会自动处理
-    delete config.headers['Content-Type']; 
+    delete config.headers['Content-Type'];
     console.log('📦 FormData上传: 自动设置Content-Type');
     return config;
   }
@@ -388,7 +479,12 @@ request.interceptors.request.use(async (config) => {
 
   return config;
 }, (error) => {
-  console.log(error);
+  console.error("请求拦截器错误:", error);
+  emitGlobalRequestError({
+    stage: "request",
+    timestamp: new Date().toISOString(),
+    message: error?.message || "Request interceptor error",
+  });
   return Promise.reject(error)
 });
 
@@ -432,7 +528,12 @@ request.interceptors.response.use((response) => {
   console.log('拦截器收到了响应:', response.config);
   console.log("响应数据:", response.data);
   try {
-    const contentType = response.headers['content-type'] || '';
+    const rawContentType = response.headers['content-type'];
+    const contentType = Array.isArray(rawContentType)
+      ? rawContentType.join(';')
+      : typeof rawContentType === 'string'
+        ? rawContentType
+        : '';
     const requiresBinaryDecryption = response.config?.headers?.['x-binary-response-decryption'] === 'true';
     
     // 判断是否是二进制响应
@@ -500,7 +601,7 @@ request.interceptors.response.use((response) => {
                     const newResponse = {
                       ...response,
                       data: new Blob([array], { 
-                        type: response.headers['x-original-content-type'] || 'video/mp4' 
+                        type: response.headers['x-original-content-type'] || 'video/webm' 
                       })
                     };
                     console.log('成功解密并转换为二进制Blob');
@@ -588,7 +689,29 @@ request.interceptors.response.use((response) => {
     return response;
   }
 }, (error) => {
-  console.log("响应错误", error);
+  const status = error?.response?.status;
+  const method = (error?.config?.method || 'UNKNOWN').toUpperCase();
+  const url = error?.config?.url || 'UNKNOWN_URL';
+  const data = error?.response?.data;
+  const backendMsg = data?.msg || data?.message || data?.异常 || data?.error || error?.message || 'Unknown error';
+
+  console.group(`API错误 ${method} ${url}`);
+  console.error('状态码:', status);
+  console.error('响应体:', data);
+  console.error('原始错误:', error);
+  console.groupEnd();
+
+  message.error(`[${method} ${url}] ${backendMsg}`);
+  emitGlobalRequestError({
+    stage: "response",
+    timestamp: new Date().toISOString(),
+    method,
+    url,
+    status,
+    message: backendMsg,
+    response: data,
+  });
+
   if (error.response && error.response.status === 404) return;
   return Promise.reject(error);
 });

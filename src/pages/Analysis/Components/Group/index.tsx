@@ -120,7 +120,7 @@ const AnalGroup = () => {
 
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -232,7 +232,7 @@ const AnalGroup = () => {
               },
             ]}
           >
-            <Dropdown menu={{ items: vcfItems }} placement='bottom' arrow>
+            <Dropdown menu={{ items: vcfItems }} placement='bottomRight' overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
               <Button>
                 <UploadOutlined />
                 {'vcf ' + t('format')}

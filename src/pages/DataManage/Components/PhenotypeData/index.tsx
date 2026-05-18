@@ -4,7 +4,7 @@ import { LoadingOutlined } from '@ant-design/icons';
 import { useEffect, useState, useRef } from 'react';
 import { Empty, message, Spin, Pagination } from 'antd';
 import { getPhenotypeDataAPI } from '@/apis';
-import { getToken, tokenLoss } from '@/utils';
+import { tokenLoss } from '@/utils';
 import { useLocation } from 'react-router-dom';
 import UploadVideo from '@/components/UploadVideo';
 
@@ -84,11 +84,13 @@ const PhenotypeData = ({ dataKey = "data" }) => {
 
   const loadVideo = async (videoPath, plantId) => {
     try {
-      const response = await fetch(`http://218.199.69.63:39600/corn/download?filePath=${videoPath}`, {
+      // 临时关闭 token 认证：下载视频时不再携带 token 头
+      // 如需恢复，只需还原 headers 中的 token 字段
+      const response = await fetch(`http://localhost:39600/corn/download?filePath=${videoPath}`, {
         method: 'GET',
-        headers: {
-          token: getToken(),
-        },
+        // headers: {
+        //   token: getToken(),
+        // },
       });
       console.log(response);
       if (!response.ok) {

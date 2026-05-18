@@ -69,7 +69,7 @@ const Optimal = () => {
 
   const vcfProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -91,7 +91,7 @@ const Optimal = () => {
 
   const txtProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -112,7 +112,7 @@ const Optimal = () => {
 
   const modelProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -136,7 +136,7 @@ const Optimal = () => {
   };
   const dnngpProps = {
     name: 'file',
-    action: 'http://218.199.69.63:39600/uploadFile',
+    action: 'http://localhost:39600/uploadFile',
     headers: {
       token: `${localStorage.getItem('token_key')}`,
     },
@@ -159,23 +159,22 @@ const Optimal = () => {
   const onFinish = async values => {
     setUploading(true);
     message.success(t("Submitted, please wait patiently!"))
-    let formData = new FormData();
-    formData.append("vcf", values.vcf);
-    formData.append("txt", values.txt);
-    formData.append("model", values.model);
-    formData.append("model_pca", values.dnngp || "1");
-    formData.append("valuenum", values.valuenum);
+    const submitData = {
+      vcf: values.vcf,
+      txt: values.txt,
+      model: values.model,
+      model_pca: values.dnngp || "1",
+      // 兼容后端可能使用的两种字段名
+      num: `${values.valuenum}`,
+      valuenum: `${values.valuenum}`,
+    };
     console.log(dnngpFiles);
-
-    // 输出 FormData 内容
-    formData.forEach((value, key) => {
-      console.log(`${key}: ${value}`);
-    });
+    console.log('optimal submit data:', submitData);
     try {
-      const response = await optimalAPI(formData);
+      const response = await optimalAPI(submitData);
 
       const res = response.data;
-      if (res.code === "200") {
+      if (String(res.code) === "200") {
         if (res.msg1 === undefined) {
           message.error(t("No result. Please check whether the selected file is correct"))
         } else {
@@ -191,7 +190,7 @@ const Optimal = () => {
           setDownload(true);
         }
       }else{
-        message.error(res.msg)
+        message.error(res.msg1 || res.msg || t("No result. Please check whether the selected file is correct"))
       }
     } catch (error) {
       message.error("Network connection error, please check the network and try again")
@@ -392,19 +391,21 @@ const Optimal = () => {
     },
   ];
 
-  const dataResult = Object.keys(result).map(key => {
-    if (Object.getOwnPropertyNames(result).length !== 0) {
-      const parts = result[key].split(/\s+/); // 根据空格分割字符串
+  const dataResult = Object.keys(result)
+    .map((key) => {
+      const value = result?.[key];
+      if (typeof value !== 'string') {
+        return null;
+      }
+      const parts = value.trim().split(/\s+/); // 根据空格分割字符串
       return {
-        key: key,
-        aaa: parts[0],
-        id: parts[1],
-        predict: parts[2]
+        key,
+        aaa: parts[0] || '-',
+        id: parts[1] || '-',
+        predict: parts[2] || '-'
       };
-    } else {
-      return {}
-    }
-  });
+    })
+    .filter(Boolean);
 
   const columns = [
     {
@@ -432,7 +433,7 @@ const Optimal = () => {
       </div>
       <div className='container'>
         <div className='func'>
-        <HelpVideo videoPath={'/helpVideo/optimal.mp4'}/>
+        <HelpVideo videoPath={'/helpVideo/optimal.webm'}/>
           <Form ref={formRef} form={form} onFinish={onFinish}>
             <Form.Item
               name="vcf"
@@ -440,7 +441,7 @@ const Optimal = () => {
               className="form-item-layout"
               rules={[{ required: true, message: t('Please upload a VCF file!') }]}
             >
-              <Dropdown menu={{ items: vcfItems }} placement="bottom" arrow>
+              <Dropdown menu={{ items: vcfItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button><UploadOutlined />{"vcf " + t("format")}</Button>
               </Dropdown>
               {selectedVcfUploadOption}
@@ -454,7 +455,7 @@ const Optimal = () => {
               className="form-item-layout"
               rules={[{ required: true, message: t('Please upload the phenotype TXT file!') }]}
             >
-              <Dropdown menu={{ items: txtItems }} placement="bottom" arrow>
+              <Dropdown menu={{ items: txtItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button><UploadOutlined />{"txt " + t("format")}</Button>
               </Dropdown>
               {selectedTxtUploadOption}
@@ -468,7 +469,7 @@ const Optimal = () => {
               className="form-item-layout"
               rules={[{ required: true, message: t('Please select a model') }]}
             >
-              <Dropdown menu={{ items: modelItems }} placement="bottom" arrow>
+              <Dropdown menu={{ items: modelItems }} placement="bottomRight" overlayStyle={{ maxHeight: 300, overflowY: 'auto' }} arrow>
                 <Button><UploadOutlined />{"zip " + t("format")}</Button>
               </Dropdown>
               {selectedModelUploadOption}

@@ -131,6 +131,7 @@ const PrePhenotype = () => {
               }
               options={options}
               onChange={handleSelectChange}
+              listHeight={300}
               style={{ width: 270 }}
             />
           </div>

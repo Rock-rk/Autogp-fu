@@ -1,30 +1,22 @@
-import { useEffect } from "react";
-import { Modal } from 'antd';
-import { getToken } from './token';
-import { useNavigate } from "react-router-dom";
-
+// 临时关闭登录拦截，让未登录也能使用功能。
+// 保留代码便于恢复：原先会检测 token 并弹出登录提示。
 export function RequireAuth({ children }) {
-  const token = getToken();  // 获取 token
-  const navigate = useNavigate();
+  // const token = getToken();
+  // useEffect(() => {
+  //   if (!token) {
+  //     Modal.confirm({
+  //       title: 'Not logged in',
+  //       content: 'After login, you can use the full function. Do you want to log in?',
+  //       okText: 'OK',
+  //       cancelText: 'Cancel',
+  //       onOk() {
+  //         navigate('/login');
+  //       },
+  //       onCancel() {}
+  //     });
+  //   }
+  // }, [token]);
 
-  useEffect(() => {
-    if (!token) {
-      // 弹出提示框
-      Modal.confirm({
-        title: 'Not logged in',
-        content: 'After login, you can use the full function. Do you want to log in?',
-        okText: 'OK',
-        cancelText: 'Cancel',
-        onOk() {
-          navigate('/login');
-        },
-        onCancel() {
-          // 只弹出提示框，不做跳转
-        }
-      });
-    }
-  }, [token]);
-
-  // 即使没有 token 也继续渲染 children
+  // 直接放行
   return children;
 }

@@ -54,7 +54,7 @@ const HelpVideo = ({ videoPath }) => {
           }}
           controls
         >
-          <source src={videoPath} type="video/mp4" />
+          <source src={videoPath} type="video/webm" />
           <Spin size="large" />
         </video>
       </Modal>
